@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isaac Transfert</title>
+<style>
+:root{color-scheme:light;--bg:#eef3f1;--card:#fff;--ink:#10322d;--soft:#55706a;--line:#bfd0ca;--main:#0b6b57;--on:#fff;--gold:#f2b632}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d1b18;--card:#162a25;--ink:#e8f3ef;--soft:#9bb5ae;--line:#355049;--main:#3fc1a0;--on:#06231c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:26rem;margin:auto;padding:1.25rem}
+h1{margin:0;font-size:1.7rem;border-bottom:4px solid var(--gold);display:inline-block}
+label,legend{display:block;font-weight:600;margin:1.1rem 0 .35rem}
+#envoyer{display:block;margin-top:1.2rem;padding:.9rem;border-radius:.6rem;background:var(--gold);color:#10322d;font-weight:700;text-align:center;text-decoration:none}
+#erreur{color:var(--ink);font-weight:600}
+.tel{display:flex;gap:.5rem;align-items:center}
+input[type=text],input[type=tel],select,output{width:100%;display:block;padding:.8rem;border:2px solid var(--line);border-radius:.6rem;background:var(--card);color:var(--ink);font:inherit}
+#aoa,output{font-size:1.6rem;font-weight:700}
+output{border-color:var(--main);background:var(--main);color:var(--on)}
+fieldset{border:0;padding:0;margin:0;display:flex;gap:.6rem}
+fieldset label{flex:1;margin:0;padding:.8rem;background:var(--card);border:2px solid var(--line);border-radius:.6rem}
+p{color:var(--soft);font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Isaac Transfert</h1>
+<label for="aoa">Montant envoyé (Kwanza)</label>
+<input type="text" id="aoa" inputmode="numeric" placeholder="0">
+<label for="pays">Pays de réception</label>
+<select id="pays"><option>Burkina Faso</option><option>Côte d’Ivoire</option><option>Mali</option><option>Sénégal</option></select>
+<legend>Compte de réception</legend>
+<fieldset aria-label="Compte de réception">
+<label><input type="radio" name="compte" value="Orange Money" checked> Orange Money</label>
+<label><input type="radio" name="compte" value="Wave"> Wave</label>
+</fieldset>
+<label for="cfa">Montant à recevoir (F CFA)</label>
+<output id="cfa">0 F CFA</output>
+<p id="detail"></p>
+<label for="nom">Nom du bénéficiaire</label>
+<input type="text" id="nom" autocomplete="off">
+<label for="tel">Numéro qui reçoit l’argent</label>
+<div class="tel"><b id="indicatif"></b><input type="tel" id="tel" inputmode="numeric"></div>
+<a id="envoyer" href="#" target="_blank" rel="noopener">Envoyer sur WhatsApp</a>
+<p id="erreur" role="alert"></p>
+<p>Taux : 220 000 Kwanza = 100 000 F CFA. Frais de 1,5 % hors du Burkina Faso.</p>
+</main>
+<script>
+const TAUX = 100000 / 220000;
+const FRAIS_ETRANGER = 0.015;
+const PAYS = {'Burkina Faso':['+226',8],'Côte d’Ivoire':['+225',10],'Mali':['+223',8],'Sénégal':['+221',9]};
+const WHATSAPP = '244940306803';
+let probleme = '';
+const $ = id => document.getElementById(id);
+const f = n => n.toLocaleString('fr-FR');
+function calculer(){
+  const chiffres = $('aoa').value.replace(/\D/g,'').slice(0,12);
+  $('aoa').value = chiffres ? f(Number(chiffres)) : '';
+  const brut = Math.round(Number(chiffres) * TAUX);
+  const frais = $('pays').value === 'Burkina Faso' ? 0 : Math.round(brut * FRAIS_ETRANGER);
+  const compte = document.querySelector('[name=compte]:checked').value;
+  $('cfa').textContent = f(brut - frais) + ' F CFA';
+  const [indicatif, longueur] = PAYS[$('pays').value];
+  $('indicatif').textContent = indicatif;
+  const tel = $('tel').value.replace(/\D/g,'');
+  $('tel').value = tel;
+  $('tel').placeholder = longueur + ' chiffres';
+  const nom = $('nom').value.trim();
+  probleme = !brut ? 'Saisissez le montant en Kwanza.' : !nom ? 'Saisissez le nom du bénéficiaire.' : tel.length !== longueur ? 'Le numéro doit avoir ' + longueur + ' chiffres, sans l’indicatif.' : '';
+  const message = ['Demande de transfert Isaac Transfert', 'Montant envoyé : ' + $('aoa').value + ' Kwanza', 'Montant à recevoir : ' + $('cfa').textContent, 'Pays : ' + $('pays').value, 'Compte : ' + compte, 'Bénéficiaire : ' + nom, 'Numéro : ' + indicatif + ' ' + tel].join('\n');
+  $('envoyer').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(message);
+  $('erreur').textContent = '';
+  $('detail').textContent = 'Réception sur ' + compte + '. ' + (frais ? 'Frais déduits : ' + f(frais) + ' F CFA.' : 'Aucuns frais.');
+}
+document.addEventListener('input', calculer);
+$('envoyer').addEventListener('click', e => { if (probleme) { e.preventDefault(); $('erreur').textContent = probleme; } });
+calculer();
+</script>
+</body>
+</html>
