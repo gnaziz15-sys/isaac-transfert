@@ -2,49 +2,65 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Isaac Transfert</title>
 <style>
-:root{color-scheme:light;--bg:#eef3f1;--card:#fff;--ink:#10322d;--soft:#55706a;--line:#bfd0ca;--main:#0b6b57;--on:#fff;--gold:#f2b632}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d1b18;--card:#162a25;--ink:#e8f3ef;--soft:#9bb5ae;--line:#355049;--main:#3fc1a0;--on:#06231c}}
+:root{color-scheme:light;--bg:#f1f0fb;--card:#fff;--ink:#17163b;--soft:#5d5b7e;--line:#d9d7ee}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f0e24;--card:#1b1a38;--ink:#f0efff;--soft:#aeabd0;--line:#37355f}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-main{max-width:26rem;margin:auto;padding:1.25rem}
-h1{margin:0;font-size:1.7rem;border-bottom:4px solid var(--gold);display:inline-block}
-label,legend{display:block;font-weight:600;margin:1.1rem 0 .35rem}
-#envoyer{display:block;margin-top:1.2rem;padding:.9rem;border-radius:.6rem;background:var(--gold);color:#10322d;font-weight:700;text-align:center;text-decoration:none}
-#erreur{color:var(--ink);font-weight:600}
-.tel{display:flex;gap:.5rem;align-items:center}
-input[type=text],input[type=tel],select,output{width:100%;display:block;padding:.8rem;border:2px solid var(--line);border-radius:.6rem;background:var(--card);color:var(--ink);font:inherit}
-#aoa,output{font-size:1.6rem;font-weight:700}
-output{border-color:var(--main);background:var(--main);color:var(--on)}
-fieldset{border:0;padding:0;margin:0;display:flex;gap:.6rem}
-fieldset label{flex:1;margin:0;padding:.8rem;background:var(--card);border:2px solid var(--line);border-radius:.6rem}
-p{color:var(--soft);font-size:.9rem}
+main{max-width:26rem;margin:auto;padding-bottom:1.5rem}
+header{background:linear-gradient(140deg,#2a1c8f,#5b2bd6);color:#fff;padding:calc(1.2rem + env(safe-area-inset-top,0px)) 1.2rem 3.4rem;border-radius:0 0 2rem 2rem}
+h1{display:flex;align-items:center;gap:.6rem;margin:0;font-size:1.5rem}
+h1 svg{width:2.6rem;height:2.6rem;background:#fff;border-radius:.8rem}
+header p{margin:.6rem 0 0;color:#ddd8ff}
+section{background:var(--card);margin:1rem;padding:1.1rem;border-radius:1.3rem;box-shadow:0 8px 24px #1c146022}
+section:first-of-type{margin-top:-2.4rem;position:relative}
+label,legend{display:block;font-weight:700;margin:.9rem 0 .35rem;padding:0}
+section>label:first-child{margin-top:0}
+input[type=text],input[type=tel],select{width:100%;min-width:0;padding:.85rem;border:2px solid var(--line);border-radius:.9rem;background:var(--card);color:var(--ink);font:inherit}
+#aoa{font-size:2rem;font-weight:800}
+output{display:block;padding:1rem;border-radius:.9rem;background:linear-gradient(135deg,#ffd24a,#ff9f1c);color:#241500;font-size:2rem;font-weight:800;text-align:center}
+#detail{color:var(--soft);font-size:.9rem;margin:.6rem 0 0}
+fieldset{border:0;margin:0;padding:0;display:flex;gap:.7rem}
+fieldset label{flex:1;margin:0;padding:1rem .6rem;border-radius:.9rem;color:#fff;background:#b84700;text-align:center;border:4px solid transparent;opacity:.55}
+fieldset label+label{background:#0369a1}
+fieldset label:has(:checked){opacity:1;border-color:#ffd24a}
+.tel{display:flex;gap:.6rem;align-items:center}
+#envoyer{display:block;margin:0 1rem;padding:1.1rem;border-radius:2rem;background:#0f7a41;color:#fff;font-weight:800;text-align:center;text-decoration:none}
+#erreur{margin:.6rem 1rem;font-weight:700;text-align:center}
+.note{margin:.6rem 1rem;color:var(--soft);font-size:.85rem;text-align:center}
 </style>
 </head>
 <body>
 <main>
-<h1>Isaac Transfert</h1>
-<label for="aoa">Montant envoyé (Kwanza)</label>
+<header>
+<h1><svg viewBox="212 212 600 600" fill="none" stroke-width="70" stroke-linecap="round" stroke-linejoin="round"><path stroke="#2a1c8f" d="M300 420H710L600 310"/><path stroke="#ff9f1c" d="M724 600H314L424 710"/></svg>Isaac Transfert</h1>
+<p>Envoyez des Kwanzas, recevez des francs CFA.</p>
+</header>
+<section>
+<label for="aoa">Vous envoyez (Kwanza)</label>
 <input type="text" id="aoa" inputmode="numeric" placeholder="0">
+<label for="cfa">Le bénéficiaire reçoit</label>
+<output id="cfa">0 F CFA</output>
+<p id="detail"></p>
+</section>
+<section>
 <label for="pays">Pays de réception</label>
 <select id="pays"><option>Burkina Faso</option><option>Côte d’Ivoire</option><option>Mali</option><option>Sénégal</option></select>
-<legend>Compte de réception</legend>
-<fieldset aria-label="Compte de réception">
+<label>Compte de réception</label>
+<fieldset>
 <label><input type="radio" name="compte" value="Orange Money" checked> Orange Money</label>
 <label><input type="radio" name="compte" value="Wave"> Wave</label>
 </fieldset>
-<label for="cfa">Montant à recevoir (F CFA)</label>
-<output id="cfa">0 F CFA</output>
-<p id="detail"></p>
 <label for="nom">Nom du bénéficiaire</label>
 <input type="text" id="nom" autocomplete="off">
 <label for="tel">Numéro qui reçoit l’argent</label>
 <div class="tel"><b id="indicatif"></b><input type="tel" id="tel" inputmode="numeric"></div>
+</section>
 <a id="envoyer" href="#" target="_blank" rel="noopener">Envoyer sur WhatsApp</a>
 <p id="erreur" role="alert"></p>
-<p>Taux : 220 000 Kwanza = 100 000 F CFA. Frais de 1,5 % hors du Burkina Faso.</p>
+<p class="note">Taux : 220 000 Kwanza = 100 000 F CFA. Frais de 1,5 % hors du Burkina Faso.</p>
 </main>
 <script>
 const TAUX = 100000 / 220000;
