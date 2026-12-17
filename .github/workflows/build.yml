@@ -20,3 +20,9 @@ jobs:
         with:
           name: isaac-transfert-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk isaac-transfert.apk
+      - run: gh release create v${{ github.run_number }} isaac-transfert.apk --title "Isaac Transfert" --notes "Application Android"
+        env:
+          GH_TOKEN: ${{ github.token }}
+permissions:
+  contents: write
